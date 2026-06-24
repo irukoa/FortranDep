@@ -79,9 +79,9 @@ produces:
 file.o:  file.f90  \
   c.mod  \
   d.inc
-b.mod:  file.f90  \
+b.mod b.smod:  file.f90  \
   d.inc
-a.mod:  file.f90  \
+a.mod b.smod:  file.f90  \
   c.mod  \
   d.inc
 ```
@@ -108,7 +108,7 @@ produces:
 ```
 #OBJECT#:  #SOURCEFILE#  \
   c.mod
-a.mod:  #SOURCEFILE#
+a.mod a.smod:  #SOURCEFILE#
 ```
 while:
 ```fortran
@@ -121,7 +121,7 @@ produces:
 ```
 #OBJECT#:  #SOURCEFILE#  \
   c.mod
-a.mod:  #SOURCEFILE#  \
+a.mod a.smod:  #SOURCEFILE#  \
   c.mod
 ```
 In the second case, `c.mod` is conservatively attributed to both the object file and `a.mod`.

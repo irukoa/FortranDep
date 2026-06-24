@@ -38,8 +38,9 @@ int main(const int         argc,
       (void)FDEP_ApiFprintf(stdout, "%s:", FDEP_OBJECT_NAME);
       break;
     case FDEP_OBJ_MODULE:
-      (void)FDEP_ApiFprintf(stdout, "%s.%s:", TargetList[i]->Name,
-                            FDEP_MODULE_SUFFIX);
+      (void)FDEP_ApiFprintf(stdout, "%s.%s %s.%s:", TargetList[i]->Name,
+                            FDEP_MODULE_SUFFIX, TargetList[i]->Name,
+                            FDEP_SUBMODULE_SUFFIX);
       break;
     case FDEP_OBJ_SUBMODULE:
       (void)FDEP_ApiFprintf(stdout, "%s.%s:", TargetList[i]->Name,
