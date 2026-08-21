@@ -24,6 +24,12 @@ make PROFILE=release && cp bin/FortranDepCore.x ./
 ```
 The shell frontend `FortranDep` **must be co-located** with the compiled binary `FortranDepCore.x`. Both files are expected to live in the same directory at runtime—this is a strict requirement. You are, however, free to copy or move this pair of files anywhere (for example into a project-local `tools/` directory) as long as they remain together. This makes the tool well-suited as a project-specific dependency with no installation step.
 
+Alternatively, the `Install` script automates the whole process:
+```
+./Install [PREFIX=/usr/local] [DESTDIR=] [CC=gcc] [CFLAGS="..."]
+```
+It builds the release binary and installs both `FortranDep` and `FortranDepCore.x` together into `${DESTDIR}${PREFIX}/bin`. Run `./Install -h` for details.
+
 ## Policy
 
 Requires `gcc`.
