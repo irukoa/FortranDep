@@ -18,11 +18,11 @@ Generates `make`-compatible dependency rules for Fortran source files, similarly
 
 ## Installation
 
-This tool is fully portable and does not require system-wide installation. To build the core executable, run:
+Run the `Install` script to build the release binary and install `FortranDep`, its core binary `FortranDepCore.x`, the documentation, and a man page:
 ```
-make PROFILE=release && cp bin/FortranDepCore.x ./
+./Install [PREFIX=/usr/local] [DESTDIR=] [CC=gcc] [CFLAGS="..."]
 ```
-The shell frontend `FortranDep` **must be co-located** with the compiled binary `FortranDepCore.x`. Both files are expected to live in the same directory at runtime—this is a strict requirement. You are, however, free to copy or move this pair of files anywhere (for example into a project-local `tools/` directory) as long as they remain together. This makes the tool well-suited as a project-specific dependency with no installation step.
+`FortranDep` and `FortranDepCore.x` are installed together into `${DESTDIR}${PREFIX}/bin`. Run `./Install -h` for details.
 
 ## Policy
 
@@ -56,7 +56,7 @@ Dependencies may be over-approximated when multiple program units are present in
 
 Prebuilt binaries are available in the project releases. You can download `FortranDep` and `FortranDepCore.x` directly and use them without building. May require `chmod +x`.
 
-As with the source build, both files must be co-located in the same directory to function correctly.
+As with the source build, both files must be co-located in the same directory to function correctly. You are free to copy or move this pair anywhere (for example into a project-local `tools/` directory) as long as they remain together.
 
 ## Example
 

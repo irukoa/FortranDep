@@ -1,0 +1,104 @@
+#!/bin/bash
+
+# FortranDep installation script.
+#
+# Builds FortranDepCore.x in release mode and installs the FortranDep
+# frontend together with its core binary into a single directory:
+#
+#     ${DESTDIR}${PREFIX}/bin
+#
+# plus the documentation and man page.
+#
+
+set -euo pipefail
+
+# Defaults.
+PREFIX="/usr/local"
+DESTDIR=""
+CC="gcc"
+CFLAGS="-Werror -O3 -std=gnu11"
+
+Usage() {
+	cat <<EOF
+Usage: $0 [VAR=VALUE ...]
+
+Builds FortranDep in release mode and installs FortranDep and
+FortranDepCore.x into \${DESTDIR}\${PREFIX}/bin, plus the
+documentation and man page under \${DESTDIR}\${PREFIX}/share.
+
+Recognized variables:
+  PREFIX   Installation prefix.              (default: /usr/local)
+  DESTDIR  Staging directory, for packagers. (default: empty)
+  CC       C compiler.                       (default: gcc)
+  CFLAGS   Compiler flags.                   (default: -Werror -O3 -std=gnu11)
+
+Values containing spaces must be quoted, e.g.:
+  ./Install 'CFLAGS=-O2 -g -Werror'
+EOF
+}
+
+for Arg in "$@"; do
+	case "$Arg" in
+	PREFIX=*) PREFIX="${Arg#PREFIX=}" ;;
+	DESTDIR=*) DESTDIR="${Arg#DESTDIR=}" ;;
+	CC=*) CC="${Arg#CC=}" ;;
+	CFLAGS=*) CFLAGS="${Arg#CFLAGS=}" ;;
+	-h | --help)
+		Usage
+		exit 0
+		;;
+	*)
+		echo "Error: unrecognized argument: '$Arg'." >&2
+		echo "Run '$0 --help' for usage." >&2
+		exit 1
+		;;
+	esac
+done
+
+# Run from the repository root, wherever the script is invoked from.
+cd "$(dirname "$0")"
+
+# Sanity checks.
+command -v make >/dev/null 2>&1 || {
+	echo "Error: 'make' not found." >&2
+	exit 1
+}
+command -v "${CC%% *}" >/dev/null 2>&1 || {
+	echo "Error: compiler '$CC' not found." >&2
+	exit 1
+}
+
+InstallDir="${DESTDIR}${PREFIX}"
+InstallDocDir="${InstallDir%/}"
+InstallManDir="${InstallDir%/}/share/man/man1"
+InstallDir="${InstallDir%/}/bin"
+
+echo "FortranDep installer"
+echo "  PREFIX  : $PREFIX"
+echo "  DESTDIR : $DESTDIR"
+echo "  CC      : $CC"
+echo "  CFLAGS  : $CFLAGS"
+echo "  Install : $InstallDir"
+echo
+
+make clean
+make PROFILE=release CC="$CC" CFLAGS="$CFLAGS"
+
+# Install the binaries co-located in a single directory.
+mkdir -p "$InstallDir"
+cp FortranDep "$InstallDir/FortranDep"
+cp bin/FortranDepCore.x "$InstallDir/FortranDepCore.x"
+chmod 755 "$InstallDir/FortranDep" "$InstallDir/FortranDepCore.x"
+
+# Install the documentation and man page.
+mkdir -p "$InstallDocDir" "$InstallManDir"
+cp share/Documentation.md "$InstallDocDir/Documentation.md"
+cp share/FortranDep.1 "$InstallManDir/FortranDep.1"
+
+echo
+echo "Installed:"
+echo "  $InstallDir/FortranDep"
+echo "  $InstallDir/FortranDepCore.x"
+echo "  $InstallDocDir/Documentation.md"
+echo "  $InstallManDir/FortranDep.1"
+echo

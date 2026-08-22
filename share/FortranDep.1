@@ -1,0 +1,118 @@
+.TH FORTRANDEP 1 "2026" "FortranDep" "User Commands"
+.SH NAME
+FortranDep \- generate make-compatible Fortran dependency rules
+.SH SYNOPSIS
+.B FortranDep
+.RB [ \-p ]
+.RB [ \-d ]
+.RB [ \-l ]
+.RB [ \-h ]
+.I file
+.RI [ GccArgs ]
+.SH DESCRIPTION
+.B FortranDep
+generates dependency rules for Fortran source files that are compatible
+with
+.BR make (1) ,
+similarly to what
+.BR gcc (1)
+provides for C/C++ with
+.B \-MMD .
+.PP
+.B FortranDep
+is a shell frontend that preprocesses the input with
+.BR gcc (1)
+and delegates the Fortran dependency analysis to its core binary
+.BR FortranDepCore.x .
+The two files must be co-located in the same directory at runtime.
+.PP
+Only valid Fortran is guaranteed to produce correct results.
+Dependencies may be over-approximated when multiple program units are
+present in a single source file.
+.SH OPTIONS
+.TP
+.B \-p
+Add phony targets for each
+.B #include
+dependency.
+This avoids
+.BR make (1)
+errors if included files are removed without updating dependencies.
+.TP
+.B \-d
+Add a dependency target for the source file (depends on the source and all
+included files).
+.TP
+.B \-l
+Enable lax mode (object files depend on program units defined within them).
+.TP
+.B \-h
+Print help and exit.
+.TP
+.BI "GccArgs"
+List of arguments to pass to
+.BR gcc (1),
+applied when preprocessing.
+.SH EXAMPLES
+Given a file
+.IR file.f90 :
+.PP
+.nf
+.RS
+module b
+end module b
+module a
+  use b
+  use c
+#include "d.inc"
+end module a
+.RE
+.fi
+.PP
+.B FortranDep file.f90
+produces:
+.PP
+.nf
+.RS
+file.o:  file.f90  \e
+  c.mod  \e
+  d.inc
+b.mod b.smod:  file.f90  \e
+  d.inc
+a.mod a.smod:  file.f90  \e
+  c.mod  \e
+  d.inc
+.RE
+.fi
+.SH FILES
+.TP
+.B FortranDep
+Shell frontend.
+.TP
+.B FortranDepCore.x
+Core dependency analyzer.
+.PP
+Both files must be placed in the same directory.
+.SH NOTES
+GNU Fortran style submodule dependencies are supported;
+.IR "submodule (a) b"
+depends on
+.IR a.smod .
+.PP
+Intel Fortran style submodule dependencies are not supported;
+.IR "submodule (a) b"
+will not depend on
+.IR a.mod .
+.PP
+Fortran
+.B include
+statements (F77-style) and fixed form Fortran are not supported.
+.PP
+To reduce dependency over-approximation, explicitly label
+module and submodule termination statements
+.RB ( "end module" ,
+.BR "end submodule" ).
+.SH SEE ALSO
+.BR make (1),
+.BR gcc (1),
+.I Documentation.md
