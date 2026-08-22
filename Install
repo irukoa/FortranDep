@@ -7,22 +7,8 @@
 #
 #     ${DESTDIR}${PREFIX}/bin
 #
-# plus the documentation and man page into
+# plus the documentation and man page.
 #
-#     ${DESTDIR}${PREFIX}/share/doc/FortranDep
-#     ${DESTDIR}${PREFIX}/share/man/man1
-#
-# Usage:
-#     ./Install [VAR=VALUE ...]
-#
-# Recognized variables:
-#     PREFIX   Installation prefix.              (default: /usr/local)
-#     DESTDIR  Staging directory, for packagers. (default: empty)
-#     CC       C compiler.                       (default: gcc)
-#     CFLAGS   Compiler flags.                   (default: -Werror -O3 -std=gnu11)
-#
-# Values containing spaces must be quoted, e.g.:
-#     ./Install 'CFLAGS=-O2 -g -Werror'
 
 set -euo pipefail
 
@@ -45,6 +31,9 @@ Recognized variables:
   DESTDIR  Staging directory, for packagers. (default: empty)
   CC       C compiler.                       (default: gcc)
   CFLAGS   Compiler flags.                   (default: -Werror -O3 -std=gnu11)
+
+Values containing spaces must be quoted, e.g.:
+  ./Install 'CFLAGS=-O2 -g -Werror'
 EOF
 }
 
@@ -113,5 +102,3 @@ echo "  $InstallDir/FortranDepCore.x"
 echo "  $InstallDocDir/Documentation.md"
 echo "  $InstallManDir/FortranDep.1"
 echo
-echo "Note: the source tree build artifacts are now in release mode."
-echo "Run 'make clean' before switching back to debug/testing."

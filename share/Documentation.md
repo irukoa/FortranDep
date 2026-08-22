@@ -35,4 +35,4 @@ See the project's [repository](https://github.com/irukoa/FortranDep).
 
 ## Notes
 
-Dependencies may be over-approximated when multiple program units are present in a single file. See `README.md` for details.
+Dependencies may be over-approximated when multiple program units are present in a single file.
